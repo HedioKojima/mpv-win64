@@ -22,7 +22,7 @@ All your configurations can be saved within the ***portable_config*** subdirecto
 ### Lua Plugin
 - [uosc](https://github.com/tomasklaen/uosc)
 ### Shader
-- [mpv_PlayKit](https://github.com/hooke007/mpv_PlayKit/tree/main/portable_config/shaders))
+- [mpv_PlayKit](https://github.com/hooke007/mpv_PlayKit/tree/main/portable_config/shaders)
 ## How to Compile
 Fork this repo and build these packages by Github Action  
 Run the `toolchain` workflow first: it resolves the newest dated x64-ucrt GCC-MCF archive from gcc-mcf.lhmouse.com, prepares the MSYS2/mingw-w64 cache and publishes the `mcfgthread` package to the `bleeding_edge-x86-64-v3` release  
