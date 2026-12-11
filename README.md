@@ -21,13 +21,8 @@ All your configurations can be saved within the ***portable_config*** subdirecto
 - [Default MPV Key Binding](https://github.com/mpv-player/mpv/blob/master/etc/input.conf)
 ### Lua Plugin
 - [uosc](https://github.com/tomasklaen/uosc)
-- [thumbfast](https://github.com/po5/thumbfast)
 ### Shader
-- [Anime4K](https://bloc97.github.io/Anime4K/)
-- [SSim/Krig](https://gist.github.com/igv)
-- [FSRCNNX](https://github.com/igv/FSRCNN-TensorFlow/releases)
-- [ACNet](https://github.com/TianZerL/ACNetGLSL/releases)
-
+- [mpv_PlayKit](https://github.com/hooke007/mpv_PlayKit/tree/main/portable_config/shaders))
 ## How to Compile
 Fork this repo and build these packages by Github Action  
 Run the `toolchain` workflow first: it resolves the newest dated x64-ucrt GCC-MCF archive from gcc-mcf.lhmouse.com, prepares the MSYS2/mingw-w64 cache and publishes the `mcfgthread` package to the `bleeding_edge-x86-64-v3` release  
@@ -43,14 +38,3 @@ The FFmpeg and MPV library were built with the following libraries
 - luajit: Lua Plugin
 - shaderc/spirv-cross/vulkan: D3D11 & Vulkan Context
 - libplacebo: cloned and built from upstream git inside the mpv job
-
-## TODO ???
-### Build FFmpeg with x264/x265/rav1e/SVT-AV1/VVenC for video encoding
-I prefer to directly use these utilities
-### Build FFmpeg with libfdk_aac for high quality AAC audio encoding
-Yes, Fraunhofer AAC produce better aac than FFmpeg native, but it is still not in the top tier. I recommend you to use xHE-AAC or Apple AAC instead
-### Build libass with fontconfig for POSIX-like system font configuration
-Fontconfig sucks on windows, and... do you really want to learn it?
-### Build FFmpeg with dav1d for av1 decoding
-~~Today all public av1 videos are just demos. I suggest you to try vvc for the purpose of testing~~  
-ffmpeg has built-in av1 & vvc decoder now
