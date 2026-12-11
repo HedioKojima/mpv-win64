@@ -13,7 +13,7 @@ build() {
   cd "$srcdir/Little-CMS"
   mkdir work
   meson . work --prefix=/opt --buildtype=release --default-library=static \
-    -Dtests=disabled -Djpeg=disabled -Dtiff=disabled -Dutils=false
+    -Dtests=disabled -Djpeg=disabled
   cd work
   ninja
 }
