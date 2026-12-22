@@ -8,7 +8,7 @@ All libraries except the MSYS2 toolchain are compiled from their upstream git re
 You can also manually install these pacman-based packages if you are using MSYS2  
 All my builds are portable
 
-**Release layout**: `dev-x86-64-v3` holds the `-dev` package set (including `ffmpeg-git-dev`), while `bleeding_edge-x86-64-v3` holds the runtime packages (`ffmpeg-git`, `luajit`, `mpv-git`, `mcfgthread`) and the All-in-One archives (the 3 newest dated builds plus `All-in-One-MPV-git-latest.7z`)
+**Release layout**: `dev-x86-64-v3` holds the `-dev` package set (including `ffmpeg-git-dev` static libraries), while `bleeding_edge-x86-64-v3` holds the runtime packages (`luajit`, `mpv-git`, `mcfgthread`) and the All-in-One archives (the 3 newest dated builds plus `All-in-One-MPV-git-latest.7z`)
 
 ## Main project site:
 <https://mpv.io/>
@@ -41,4 +41,4 @@ The FFmpeg and MPV library were built with the following libraries
 - shaderc/spirv-cross/vulkan: GLSL/Vulkan shader compilation and headers/registry for the build
 - libplacebo: cloned and built from upstream git inside the mpv job
 
-At runtime `mpv.exe` links dynamically against `avcodec`/`avformat`/`avfilter`/`avutil`/`swscale`/`swresample`, `lua51.dll` and `mcfgthread`, and statically against the remaining libraries (libass, libplacebo, shaderc, spirv-cross, lcms2, freetype2, fribidi, harfbuzz). A working Vulkan driver (`vulkan-1.dll`) from your GPU driver is required for Vulkan output.
+`mpv.exe` statically links FFmpeg (`avcodec`/`avformat`/`avfilter`/`avutil`/`swscale`/`swresample`) as well as libass, libplacebo, shaderc, spirv-cross, lcms2, freetype2, fribidi and harfbuzz. At runtime the portable bundle only needs `mpv.exe`, `lua51.dll`, `libmcfgthread-2.dll` and `luajit.exe` (the latter is not required by mpv). A working Vulkan driver (`vulkan-1.dll`) from your GPU driver is required for Vulkan output.

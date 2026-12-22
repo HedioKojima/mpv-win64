@@ -1,12 +1,13 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=(ffmpeg-git-dev ffmpeg-git)
+pkgname=ffmpeg-git-dev
 pkgver=9.1pre
 pkgrel=1
-pkgdesc='Complete and free Internet live audio and video solution'
+pkgdesc='FFmpeg dev headers and static libraries'
 arch=('x86_64')
 url="http://ffmpeg.org/"
 makedepends=('ffnvcodec-dev' 'vulkan-dev')
 license=('GPL')
+conflicts=('ffmpeg-dev')
 source=()
 md5sums=()
 
@@ -24,7 +25,7 @@ build() {
     --disable-autodetect --enable-zlib --enable-schannel \
     --enable-ffnvcodec --enable-nvdec --enable-cuda \
     --enable-vulkan --enable-d3d11va --enable-dxva2 \
-    --enable-gpl --enable-version3 --enable-shared \
+    --enable-gpl --enable-version3 --disable-shared --enable-static \
     --disable-muxers --enable-muxer=spdif \
     --disable-protocols \
     --enable-protocol=file,pipe,data,crypto,http,https,tcp,tls,udp,rtp,cache,httpproxy \
@@ -38,20 +39,8 @@ build() {
   make
 }
 
-package_ffmpeg-git-dev() {
-  pkgdesc="FFmpeg dev headers and import libraries"
-  conflicts=('ffmpeg-dev')
+package() {
   cd "$srcdir/FFmpeg"
   make DESTDIR="$pkgdir" install
   rm -rf "$pkgdir/opt/bin" "$pkgdir/opt/share" "$pkgdir/opt/lib/"*.def
-}
-
-package_ffmpeg-git() {
-  conflicts=('ffmpeg')
-  depends=('mcfgthread')
-  export PKGEXT='.pkg.tar.xz'
-  cd "$srcdir/FFmpeg"
-  make DESTDIR="$pkgdir" install
-  rm -rf "$pkgdir/opt/bin/"*.lib "$pkgdir/opt/share" "$pkgdir/opt/include" "$pkgdir/opt/lib"
-  strip "$pkgdir/opt/bin/"*
 }

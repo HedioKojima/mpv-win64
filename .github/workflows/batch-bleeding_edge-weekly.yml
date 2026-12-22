@@ -132,9 +132,6 @@ jobs:
       downloads: |
         dev-x86-64-v3 ffnvcodec-dev-*.pkg.tar.zst
         dev-x86-64-v3 vulkan-dev-*.pkg.tar.zst
-      upload_runtime_tag: bleeding_edge-x86-64-v3
-      runtime_files: ffmpeg/*pkg*.xz
-      runtime_delete_pattern: ffmpeg-git-*.pkg.tar.xz
       upload_dev_tag: dev-x86-64-v3
       dev_files: ffmpeg/*.zst
       dev_delete_pattern: ffmpeg-git-dev-*.pkg.tar.zst
@@ -179,7 +176,6 @@ jobs:
       run: |
         set -euo pipefail
         gh release download bleeding_edge-x86-64-v3 -R "$GITHUB_REPOSITORY" -D . --clobber \
-          --pattern 'ffmpeg-git-*.pkg.tar.xz' \
           --pattern 'luajit-*.pkg.tar.xz' \
           --pattern 'mpv-git-*.pkg.tar.xz' \
           --pattern 'mcfgthread-*.pkg.tar.xz'

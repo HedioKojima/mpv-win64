@@ -39,7 +39,7 @@ build() {
 }
 
 package() {
-  depends=('ffmpeg-git' 'luajit' 'mcfgthread')
+  depends=('luajit' 'mcfgthread')
   export PKGEXT='.pkg.tar.xz'
   mkdir -p "$pkgdir/opt/bin"
   cd "$srcdir/mpv/build"
