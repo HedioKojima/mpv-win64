@@ -103,12 +103,32 @@ jobs:
           local p="${1//\\//}"
           printf '/%s%s\n' "$(printf '%s' "${p:0:1}" | tr '[:upper:]' '[:lower:]')" "${p:2}"
         }
+        # Git Bash may pass HOME as a POSIX path or omit the Windows profile vars;
+        # native Python (meson's CMake lookup uses Path.home()) needs a valid USERPROFILE.
+        WIN_USERPROFILE="${USERPROFILE:-}"
+        case "$WIN_USERPROFILE" in
+          [A-Za-z]:*) ;;
+          *) WIN_USERPROFILE=$(cmd.exe //c 'echo %USERPROFILE%' | tr -d '\r') ;;
+        esac
+        case "$WIN_USERPROFILE" in
+          [A-Za-z]:*)
+            export USERPROFILE="$WIN_USERPROFILE"
+            export HOMEDRIVE="${WIN_USERPROFILE:0:2}"
+            export HOMEPATH="${WIN_USERPROFILE:2}"
+            ;;
+          *)
+            export USERPROFILE='C:\Users\runneradmin'
+            export HOMEDRIVE='C:'
+            export HOMEPATH='\Users\runneradmin'
+            ;;
+        esac
+        echo "Build environment: HOME=$HOME USERPROFILE=$USERPROFILE"
         ROOT=$(win_to_msys "$GITHUB_WORKSPACE")
         DEPS=$(win_to_msys "$RUNNER_TEMP")/pkgdeps
         if [ "$HAS_DEPS" = "true" ]; then
-          /d/msys64/usr/bin/bash.exe -lc "pacman -U '$DEPS'/*.zst --noconfirm"
+          /d/msys64/usr/bin/bash.exe -lc "set -e; pacman -U '$DEPS'/*.zst --noconfirm"
         fi
-        /d/msys64/usr/bin/bash.exe -lc "cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
+        /d/msys64/usr/bin/bash.exe -lc "set -e; echo \"Python home: \$(/ucrt64/bin/python.exe -c 'from pathlib import Path; print(Path.home())')\"; cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
     - name: Delete old runtime assets
       if: inputs.upload_runtime_tag != '' && inputs.runtime_delete_pattern != ''
       shell: bash
