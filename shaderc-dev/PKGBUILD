@@ -39,9 +39,12 @@ build() {
   sed -i '/^add_subdirectory(glslc)$/d' CMakeLists.txt
 
   rm -rf build && mkdir build && cd build
+  # glslang's install export references SPIRV-Tools-opt even when SHADERC_SKIP_INSTALL=ON,
+  # so SPIRV-Tools install targets must be generated for CMake configure to succeed.
   cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release \
     -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DSHADERC_SKIP_INSTALL=ON \
     -DSHADERC_SKIP_EXAMPLES=ON -DSHADERC_SKIP_EXECUTABLES=ON \
+    -DENABLE_SPIRV_TOOLS_INSTALL=ON \
     -DSHADERC_ENABLE_HLSL=OFF -DSHADERC_ENABLE_WERROR_COMPILE=OFF \
     -DENABLE_GLSLANG_BINARIES=OFF \
     -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_SKIP_TESTS=ON -DSPIRV_WERROR=OFF \
