@@ -27,7 +27,12 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        html=$(curl -fsSL --retry 3 --retry-delay 3 https://gcc-mcf.lhmouse.com/)
+        fetch_index() {
+          curl -fsSL --retry 3 --retry-delay 3 https://gcc-mcf.lhmouse.com/ && return 0
+          echo "Cloudflare-fronted request failed; retrying via origin IP" >&2
+          curl -fsSL --retry 3 --retry-delay 3 --resolve gcc-mcf.lhmouse.com:443:204.152.213.15 https://gcc-mcf.lhmouse.com/
+        }
+        html=$(fetch_index)
         best=$(printf '%s\n' "$html" | grep -oE 'mingw-w64-gcc-mcf_[0-9]{8}_[0-9]+\.[0-9]+\.[0-9]+_x64-ucrt_[0-9a-f]{40}\.7z' | sort -r | head -n1)
         if [ -z "$best" ]; then
           echo "No GCC-MCF x64-ucrt archive found" >&2
@@ -52,7 +57,10 @@ jobs:
       shell: pwsh
       run: |
         curl.exe -fL --retry 3 --retry-delay 3 --ssl-no-revoke -o "${{ steps.resolve.outputs.file }}" "https://gcc-mcf.lhmouse.com/${{ steps.resolve.outputs.file }}"
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if ($LASTEXITCODE -ne 0) {
+          curl.exe -fL --retry 3 --retry-delay 3 --ssl-no-revoke --resolve "gcc-mcf.lhmouse.com:443:204.152.213.15" -o "${{ steps.resolve.outputs.file }}" "https://gcc-mcf.lhmouse.com/${{ steps.resolve.outputs.file }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
         (Get-FileHash -Algorithm SHA256 "${{ steps.resolve.outputs.file }}").Hash | ForEach-Object { Write-Host "SHA256: $_" }
         & 'C:\Program Files\7-Zip\7z.exe' x "${{ steps.resolve.outputs.file }}" -o'D:'
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
