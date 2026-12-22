@@ -112,23 +112,23 @@ jobs:
         esac
         case "$WIN_USERPROFILE" in
           [A-Za-z]:*)
-            export USERPROFILE="$WIN_USERPROFILE"
-            export HOMEDRIVE="${WIN_USERPROFILE:0:2}"
-            export HOMEPATH="${WIN_USERPROFILE:2}"
+            export WIN_USERPROFILE="$WIN_USERPROFILE"
+            export WIN_HOMEDRIVE="${WIN_USERPROFILE:0:2}"
+            export WIN_HOMEPATH="${WIN_USERPROFILE:2}"
             ;;
           *)
-            export USERPROFILE='C:\Users\runneradmin'
-            export HOMEDRIVE='C:'
-            export HOMEPATH='\Users\runneradmin'
+            export WIN_USERPROFILE='C:\Users\runneradmin'
+            export WIN_HOMEDRIVE='C:'
+            export WIN_HOMEPATH='\Users\runneradmin'
             ;;
         esac
-        echo "Build environment: HOME=$HOME USERPROFILE=$USERPROFILE"
+        echo "Build environment: HOME=$HOME USERPROFILE=$WIN_USERPROFILE"
         ROOT=$(win_to_msys "$GITHUB_WORKSPACE")
         DEPS=$(win_to_msys "$RUNNER_TEMP")/pkgdeps
         if [ "$HAS_DEPS" = "true" ]; then
           /d/msys64/usr/bin/bash.exe -lc "set -e; pacman -U '$DEPS'/*.zst --noconfirm"
         fi
-        /d/msys64/usr/bin/bash.exe -lc "set -e; echo \"Python home: \$(/ucrt64/bin/python.exe -c 'from pathlib import Path; print(Path.home())')\"; cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
+        /d/msys64/usr/bin/bash.exe -lc "set -e; export USERPROFILE='$WIN_USERPROFILE' HOMEDRIVE='$WIN_HOMEDRIVE' HOMEPATH='$WIN_HOMEPATH'; /ucrt64/bin/python.exe -c 'from pathlib import Path; print(\"Python home:\", Path.home())'; cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
     - name: Delete old runtime assets
       if: inputs.upload_runtime_tag != '' && inputs.runtime_delete_pattern != ''
       shell: bash
