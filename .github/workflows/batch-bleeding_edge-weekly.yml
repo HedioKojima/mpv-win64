@@ -186,6 +186,7 @@ jobs:
         date=$(date +%Y%m%d)
         echo "ARCHIVE_DATE=$date" >> "$GITHUB_ENV"
         /c/msys64/usr/bin/bash.exe -lc "pacman -U '$PWD'/*.xz --noconfirm"
+        rm -f /c/msys64/opt/bin/luajit.exe
         mkdir -p /c/msys64/opt/bin/portable_config
         rm -f ./*.xz
         "/c/Program Files/7-Zip/7z.exe" a "All-in-One-MPV-git-${date}.7z" 'C:\msys64\opt\bin\*'

@@ -41,4 +41,4 @@ The FFmpeg and MPV library were built with the following libraries
 - shaderc/spirv-cross/vulkan: GLSL/Vulkan shader compilation and headers/registry for the build
 - libplacebo: cloned and built from upstream git inside the mpv job
 
-`mpv.exe` statically links FFmpeg (`avcodec`/`avformat`/`avfilter`/`avutil`/`swscale`/`swresample`) as well as libass, libplacebo, shaderc, spirv-cross, lcms2, freetype2, fribidi and harfbuzz. At runtime the portable bundle only needs `mpv.exe`, `lua51.dll`, `libmcfgthread-2.dll` and `luajit.exe` (the latter is not required by mpv). A working Vulkan driver (`vulkan-1.dll`) from your GPU driver is required for Vulkan output.
+`mpv.exe` statically links FFmpeg (`avcodec`/`avformat`/`avfilter`/`avutil`/`swscale`/`swresample`) as well as libass, libplacebo, shaderc, spirv-cross, lcms2, freetype2, fribidi and harfbuzz. At runtime the portable bundle only needs `mpv.exe`, `lua51.dll` and `libmcfgthread-2.dll`. A working Vulkan driver (`vulkan-1.dll`) from your GPU driver is required for Vulkan output.
