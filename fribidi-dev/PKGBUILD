@@ -6,21 +6,22 @@ pkgdesc='A Free Implementation of the Unicode Bidirectional Algorithm'
 arch=('x86_64')
 url="https://github.com/fribidi/fribidi/"
 license=('LGPL')
-source=("git+https://github.com/fribidi/fribidi")
-md5sums=('SKIP')
+source=()
+md5sums=()
 
 build() {
+  [ -d "$srcdir/fribidi" ] || git clone --depth=1 https://github.com/fribidi/fribidi "$srcdir/fribidi"
   cd "$srcdir/fribidi"
-  mkdir work
-  meson . work --prefix=/opt --buildtype=release --default-library=static \
+  meson setup work --prefix=/opt --buildtype=release --default-library=static \
     -Dc_args='-DFRIBIDI_LIB_STATIC' -Ddocs=false -Dbin=false -Dtests=false
-  cd work
-  ninja
+  ninja -C work
 }
 
 package() {
-  cd "$srcdir/fribidi/work"
-  DESTDIR=$pkgdir ninja install
-  mv $pkgdir/msys64/* $pkgdir
-  rm -rf $pkgdir/msys64
+  cd "$srcdir/fribidi"
+  DESTDIR="$pkgdir" ninja -C work install
+  if [ -d "$pkgdir/msys64" ]; then
+    mv "$pkgdir"/msys64/* "$pkgdir"/
+    rm -rf "$pkgdir/msys64"
+  fi
 }

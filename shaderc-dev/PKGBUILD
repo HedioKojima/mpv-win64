@@ -6,37 +6,56 @@ pkgdesc='Collection of tools, libraries and tests for shader compilation'
 arch=('x86_64')
 url="https://github.com/google/shaderc/"
 license=('Apache')
-source=("git+https://github.com/google/shaderc")
-md5sums=('SKIP')
+source=()
+md5sums=()
 
 build() {
-  cd $srcdir
-  cp shaderc/DEPS ./
-  curl -OL https://github.com/KhronosGroup/glslang/archive/`cat DEPS | grep glslang | head -n1 | cut -d\' -f4`.tar.gz
-  curl -OL https://github.com/KhronosGroup/SPIRV-Headers/archive/`cat DEPS | grep spirv_headers | head -n1 | cut -d\' -f4`.tar.gz
-  curl -OL https://github.com/KhronosGroup/SPIRV-Tools/archive/`cat DEPS | grep spirv_tools | head -n1 | cut -d\' -f4`.tar.gz
-  for f in *.gz; do tar xvf "$f"; done 
-  mv glslang* glslang
-  mv SPIRV-Headers* spirv-headers
-  mv SPIRV-Tools* spirv-tools
-  sed -i '/namespace/i #include <cstdint>' glslang/glslang/MachineIndependent/SymbolTable.h
+  [ -d "$srcdir/shaderc" ] || git clone --depth=1 https://github.com/google/shaderc "$srcdir/shaderc"
+  cd "$srcdir"
+
+  fetch_dep() {
+    local depvar="$1" repo="$2" dest="$3" sha
+    sha=$(grep -m1 "'${depvar}'" shaderc/DEPS | cut -d"'" -f4)
+    [ -n "$sha" ] || { echo "shaderc: failed to parse ${depvar} from DEPS" >&2; exit 1; }
+    curl -fL --retry 3 -o "${depvar}.tar.gz" "https://github.com/KhronosGroup/${repo}/archive/${sha}.tar.gz"
+    rm -rf "$dest"
+    mkdir -p "$dest"
+    tar xf "${depvar}.tar.gz" -C "$dest" --strip-components=1
+  }
+  fetch_dep glslang_revision glslang glslang
+  fetch_dep spirv_headers_revision SPIRV-Headers spirv-headers
+  fetch_dep spirv_tools_revision SPIRV-Tools spirv-tools
+
+  # GCC 17 libstdc++ no longer pulls <cstdint> transitively through other headers.
+  if ! grep -q '^#include <cstdint>' glslang/glslang/MachineIndependent/SymbolTable.h; then
+    sed -i '/^#define _SYMBOL_TABLE_INCLUDED_$/a #include <cstdint>' glslang/glslang/MachineIndependent/SymbolTable.h
+  fi
+  grep -q -- '-fno-exceptions' glslang/CMakeLists.txt || { echo "shaderc: glslang exception flags not found" >&2; exit 1; }
   sed -i 's/-fno-exceptions/-fexceptions/g' glslang/CMakeLists.txt
+
   cd shaderc
-  sed -i '/(build-version/,+4d' CMakeLists.txt
-  sed -i '/glslc/d' CMakeLists.txt
+  # Drop the glslc frontend (and its build-version target); only libshaderc is packaged.
+  grep -q '^add_subdirectory(glslc)$' CMakeLists.txt || { echo "shaderc: glslc subdirectory not found" >&2; exit 1; }
+  sed -i '/^add_subdirectory(glslc)$/d' CMakeLists.txt
+
   rm -rf build && mkdir build && cd build
-  cmake .. -G "MinGW Makefiles" -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release \
-    -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DSHADERC_SKIP_INSTALL=ON -DSHADERC_SKIP_EXAMPLES=ON -DENABLE_SPIRV_TOOLS_INSTALL=ON -DSHADERC_THIRD_PARTY_ROOT_DIR="${srcdir}"
+  cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release \
+    -DSHADERC_SKIP_TESTS=ON -DSHADERC_SKIP_COPYRIGHT_CHECK=ON -DSHADERC_SKIP_INSTALL=ON \
+    -DSHADERC_SKIP_EXAMPLES=ON -DSHADERC_SKIP_EXECUTABLES=ON \
+    -DSHADERC_ENABLE_HLSL=OFF -DSHADERC_ENABLE_WERROR_COMPILE=OFF \
+    -DENABLE_GLSLANG_BINARIES=OFF \
+    -DSPIRV_SKIP_EXECUTABLES=ON -DSPIRV_SKIP_TESTS=ON -DSPIRV_WERROR=OFF \
+    -DSHADERC_THIRD_PARTY_ROOT_DIR="${srcdir}"
   cmake --build .
 }
 
 package() {
   cd "$srcdir/shaderc"
-  mkdir -p $pkgdir/opt/lib/pkgconfig
-  cp -r libshaderc/include $pkgdir/opt
-  cp -r libshaderc_util/include/libshaderc_util $pkgdir/opt/include
-  cp build/libshaderc/libshaderc_combined.a $pkgdir/opt/lib
-  cp build/shaderc_combined.pc $pkgdir/opt/lib/pkgconfig
+  mkdir -p "$pkgdir/opt/lib/pkgconfig"
+  cp -r libshaderc/include "$pkgdir/opt"
+  cp -r libshaderc_util/include/libshaderc_util "$pkgdir/opt/include"
+  cp build/libshaderc/libshaderc_combined.a "$pkgdir/opt/lib"
+  cp build/shaderc_combined.pc "$pkgdir/opt/lib/pkgconfig"
   # libplacebo/mpv look up pkg-config name "shaderc"; expose the combined build under that name
-  cp build/shaderc_combined.pc $pkgdir/opt/lib/pkgconfig/shaderc.pc
+  cp build/shaderc_combined.pc "$pkgdir/opt/lib/pkgconfig/shaderc.pc"
 }

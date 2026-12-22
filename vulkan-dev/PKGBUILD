@@ -6,34 +6,39 @@ pkgdesc='Vulkan Header and Loader'
 arch=('x86_64')
 url="https://www.khronos.org/vulkan/"
 license=('APACHE')
-source=("git+https://github.com/KhronosGroup/Vulkan-Headers"
-        "git+https://github.com/KhronosGroup/Vulkan-Loader")
-md5sums=('SKIP' 'SKIP')
+source=()
+md5sums=()
 
 build() {
+  [ -d "$srcdir/Vulkan-Headers" ] || git clone --depth=1 https://github.com/KhronosGroup/Vulkan-Headers "$srcdir/Vulkan-Headers"
+  [ -d "$srcdir/Vulkan-Loader" ] || git clone --depth=1 https://github.com/KhronosGroup/Vulkan-Loader "$srcdir/Vulkan-Loader"
   export CFLAGS="${CFLAGS} -D__STDC_FORMAT_MACROS -Wno-unused-function"
   export CPPFLAGS="${CPPFLAGS} -D__STDC_FORMAT_MACROS"
   export CXXFLAGS="${CXXFLAGS} -D__USE_MINGW_ANSI_STDIO -D__STDC_FORMAT_MACROS -fpermissive -Wno-unused-function"
 
   cd "$srcdir/Vulkan-Headers"
   rm -rf build && mkdir build && cd build
-  cmake .. -G "MinGW Makefiles" -DVULKAN_HEADERS_ENABLE_MODULE=false -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release
-  cmake --install . --prefix=$srcdir/opt
+  cmake .. -G Ninja -DVULKAN_HEADERS_ENABLE_MODULE=false -DVULKAN_HEADERS_ENABLE_TESTS=OFF \
+    -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release
+  cmake --install . --prefix="$srcdir/opt"
 
   cd "$srcdir/Vulkan-Loader"
   # skip rc info and use vulkan-1.dll from your graphic driver
+  grep -q 'loader\.rc' loader/CMakeLists.txt || { echo "vulkan-loader: loader.rc not found" >&2; exit 1; }
+  grep -q 'RC_FILE_LOCATION' loader/CMakeLists.txt || { echo "vulkan-loader: RC_FILE_LOCATION not found" >&2; exit 1; }
+  grep -q -- '-1\.def' loader/CMakeLists.txt || { echo "vulkan-loader: -1.def not found" >&2; exit 1; }
   sed -i '/loader.rc/d' loader/CMakeLists.txt
   sed -i '/RC_FILE_LOCATION/d' loader/CMakeLists.txt
   sed -i 's/-1.def/-1.def)/' loader/CMakeLists.txt
   rm -rf build && mkdir build && cd build
-  cmake .. -G "MinGW Makefiles" -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release \
+  cmake .. -G Ninja -DCMAKE_INSTALL_PREFIX=/opt -DCMAKE_BUILD_TYPE=Release \
     -DVULKAN_HEADERS_INSTALL_DIR="${srcdir}/opt" -DBUILD_TESTS=OFF -DENABLE_WERROR=OFF -DUSE_MASM=OFF
   cmake --build .
 }
 
 package() {
   cd "$srcdir/Vulkan-Headers/build"
-  cmake --install . --prefix=$pkgdir/opt
+  cmake --install . --prefix="$pkgdir/opt"
   cd "$srcdir/Vulkan-Loader/build"
-  cmake --install . --prefix=$pkgdir/opt
+  cmake --install . --prefix="$pkgdir/opt"
 }

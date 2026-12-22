@@ -8,15 +8,21 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: toolchain-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
     - name: Resolve latest GCC-MCF
       id: resolve
       shell: bash
       run: |
-        html=$(curl -k --ssl-no-revoke -sSL --resolve "gcc-mcf.lhmouse.com:443:204.152.213.15" https://gcc-mcf.lhmouse.com/)
+        set -euo pipefail
+        html=$(curl -fsSL --retry 3 --retry-delay 3 https://gcc-mcf.lhmouse.com/)
         best=$(printf '%s\n' "$html" | grep -oE 'mingw-w64-gcc-mcf_[0-9]{8}_[0-9]+\.[0-9]+\.[0-9]+_x64-ucrt_[0-9a-f]{40}\.7z' | sort -r | head -n1)
         if [ -z "$best" ]; then
           echo "No GCC-MCF x64-ucrt archive found" >&2
@@ -31,7 +37,7 @@ jobs:
           echo "version=$version"
           echo "cache_key=mcf_${date}_${version}_${hash:0:8}_x64-ucrt"
         } >> "$GITHUB_OUTPUT"
-    - uses: actions/cache@v5
+    - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
       id: cache
       with:
         path: D:\msys64
@@ -40,35 +46,83 @@ jobs:
       if: steps.cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
-        curl.exe -k --ssl-no-revoke -o "${{ steps.resolve.outputs.file }}" "https://gcc-mcf.lhmouse.com/${{ steps.resolve.outputs.file }}" --resolve "gcc-mcf.lhmouse.com:443:204.152.213.15"
-        &'C:\Program Files\7-Zip\7z.exe' x "${{ steps.resolve.outputs.file }}" -o'D:'
+        curl.exe -fL --retry 3 --retry-delay 3 --ssl-no-revoke -o "${{ steps.resolve.outputs.file }}" "https://gcc-mcf.lhmouse.com/${{ steps.resolve.outputs.file }}"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        (Get-FileHash -Algorithm SHA256 "${{ steps.resolve.outputs.file }}").Hash | ForEach-Object { Write-Host "SHA256: $_" }
+        & 'C:\Program Files\7-Zip\7z.exe' x "${{ steps.resolve.outputs.file }}" -o'D:'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Prepare
       run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        persist-credentials: false
     - name: Make Toolchain
       if: steps.cache.outputs.cache-hit != 'true'
+      shell: pwsh
       run: |
-        C:\msys64\usr\bin\bash -lc 'pacman -Sy base-devel compression git autoconf-wrapper automake-wrapper libtool mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-python-mako --noconfirm'
-        C:\msys64\usr\bin\bash -lc 'pacman -Sydd mingw-w64-ucrt-x86_64-shaderc --noconfirm'
-        C:\msys64\usr\bin\bash -lc 'pacman -Scc --noconfirm'
-        xcopy /e C:\msys64 D:\msys64\
-        xcopy /e /y D:\ucrt64 D:\msys64\ucrt64
-        D:\msys64\usr\bin\bash -lc 'cd /d/a/mpv-win64/mpv-win64/mcfgthread; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
+        & C:\msys64\usr\bin\bash.exe -lc 'pacman -Syu --noconfirm'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & C:\msys64\usr\bin\bash.exe -lc 'pacman -S --needed --noconfirm base-devel compression git autoconf-wrapper automake-wrapper libtool mingw-w64-ucrt-x86_64-nasm mingw-w64-ucrt-x86_64-python-mako'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & C:\msys64\usr\bin\bash.exe -lc 'pacman -Scc --noconfirm'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        # Only copy what the build environment needs; the rest comes from the GCC-MCF archive.
+        xcopy /e /i /q /y C:\msys64\usr D:\msys64\usr
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        xcopy /e /i /q /y C:\msys64\etc D:\msys64\etc
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        xcopy /e /i /q /y C:\msys64\var D:\msys64\var
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        xcopy /e /i /q /y C:\msys64\home D:\msys64\home
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        xcopy /e /i /q /y C:\msys64\ucrt64\bin D:\msys64\ucrt64\bin
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $pyLibs = Get-ChildItem C:\msys64\ucrt64\lib -Directory -Filter 'python3.*'
+        if (-not $pyLibs) { throw 'No Python library directory found in C:\msys64\ucrt64\lib' }
+        foreach ($d in $pyLibs) {
+          xcopy /e /i /q /y $d.FullName "D:\msys64\ucrt64\lib\$($d.Name)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        xcopy /e /i /q /y D:\ucrt64 D:\msys64\ucrt64
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $ws = $env:GITHUB_WORKSPACE
+        $root = "/" + $ws.Substring(0, 1).ToLower() + ($ws.Substring(2) -replace '\\', '/')
+        $env:PKG_ROOT = $root
+        & D:\msys64\usr\bin\bash.exe -lc 'cd "$PKG_ROOT/mcfgthread"; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Delete Bleeding Edge V3
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: bleeding_edge-x86-64-v3
-        assets: mcfgthread*
-        fail-if-no-assets: false
-        fail-if-no-release: false
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        tag=bleeding_edge-x86-64-v3
+        if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          exit 0
+        fi
+        gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[].name' | while IFS= read -r name; do
+          case "$name" in
+            mcfgthread-*.pkg.tar.xz)
+              echo "Deleting $tag/$name"
+              gh release delete-asset "$tag" "$name" -R "$GITHUB_REPOSITORY" --yes
+              ;;
+          esac
+        done
     - name: Upload Bleeding Edge V3
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: mcfgthread/*pkg*.xz
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        files=( mcfgthread/*pkg*.xz )
+        if [ ${#files[@]} -eq 0 ]; then
+          echo "mcfgthread package not found" >&2
+          exit 1
+        fi
+        tag=bleeding_edge-x86-64-v3
+        gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "$tag" --notes "$tag"
+        gh release upload "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber

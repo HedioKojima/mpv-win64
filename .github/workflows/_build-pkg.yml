@@ -1,0 +1,187 @@
+name: Build package
+
+on:
+  workflow_call:
+    inputs:
+      package_dir:
+        description: PKGBUILD directory
+        required: true
+        type: string
+      pkgbuild:
+        description: PKGBUILD filename
+        required: false
+        type: string
+        default: PKGBUILD
+      downloads:
+        description: Multiline list of release assets to install before building, as "<tag> <asset-glob>"
+        required: false
+        type: string
+        default: ''
+      upload_runtime_tag:
+        description: Release tag for the runtime package (empty to skip)
+        required: false
+        type: string
+        default: ''
+      runtime_files:
+        description: Workspace glob of runtime packages to upload
+        required: false
+        type: string
+        default: ''
+      runtime_delete_pattern:
+        description: Asset-name glob to delete from upload_runtime_tag before uploading
+        required: false
+        type: string
+        default: ''
+      upload_dev_tag:
+        description: Release tag for the -dev package (empty to skip)
+        required: false
+        type: string
+        default: ''
+      dev_files:
+        description: Workspace glob of dev packages to upload
+        required: false
+        type: string
+        default: ''
+      dev_delete_pattern:
+        description: Asset-name glob to delete from upload_dev_tag before uploading
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+    - name: Restore MSYS2 toolchain cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: D:\msys64
+        key: mcf-restore-${{ github.run_id }}-${{ github.job }}
+        restore-keys: mcf_
+        fail-on-cache-miss: true
+    - name: Prepare
+      run: git config --global core.autocrlf false
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        persist-credentials: false
+    - name: Download dependencies
+      if: inputs.downloads != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        DOWNLOADS: ${{ inputs.downloads }}
+      run: |
+        set -euo pipefail
+        win_to_msys() {
+          local p="${1//\\//}"
+          printf '/%s%s\n' "$(printf '%s' "${p:0:1}" | tr '[:upper:]' '[:lower:]')" "${p:2}"
+        }
+        DEPS_WIN="${RUNNER_TEMP//\\//}/pkgdeps"
+        DEPS=$(win_to_msys "$RUNNER_TEMP")/pkgdeps
+        rm -rf "$DEPS" && mkdir -p "$DEPS"
+        while read -r tag pattern; do
+          [ -z "$tag" ] && continue
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "$DEPS_WIN" --pattern "$pattern" --clobber
+        done <<< "$DOWNLOADS"
+    - name: Build
+      shell: bash
+      env:
+        C_INCLUDE_PATH: /opt/include
+        CPLUS_INCLUDE_PATH: /opt/include
+        LIBRARY_PATH: /opt/lib
+        MSYSTEM: UCRT64
+        PACKAGE_DIR: ${{ inputs.package_dir }}
+        PKGBUILD_FILE: ${{ inputs.pkgbuild }}
+        HAS_DEPS: ${{ inputs.downloads != '' }}
+      run: |
+        set -euo pipefail
+        win_to_msys() {
+          local p="${1//\\//}"
+          printf '/%s%s\n' "$(printf '%s' "${p:0:1}" | tr '[:upper:]' '[:lower:]')" "${p:2}"
+        }
+        ROOT=$(win_to_msys "$GITHUB_WORKSPACE")
+        DEPS=$(win_to_msys "$RUNNER_TEMP")/pkgdeps
+        if [ "$HAS_DEPS" = "true" ]; then
+          /d/msys64/usr/bin/bash.exe -lc "pacman -U '$DEPS'/*.zst --noconfirm"
+        fi
+        /d/msys64/usr/bin/bash.exe -lc "cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
+    - name: Delete old runtime assets
+      if: inputs.upload_runtime_tag != '' && inputs.runtime_delete_pattern != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.upload_runtime_tag }}
+        PATTERN: ${{ inputs.runtime_delete_pattern }}
+      run: |
+        set -euo pipefail
+        if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          exit 0
+        fi
+        gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' | while IFS= read -r name; do
+          case "$name" in
+            $PATTERN)
+              echo "Deleting $TAG/$name"
+              gh release delete-asset "$TAG" "$name" -R "$GITHUB_REPOSITORY" --yes
+              ;;
+          esac
+        done
+    - name: Upload runtime package
+      if: inputs.upload_runtime_tag != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.upload_runtime_tag }}
+        FILES: ${{ inputs.runtime_files }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        files=( $FILES )
+        if [ ${#files[@]} -eq 0 ]; then
+          echo "No runtime files matched: $FILES" >&2
+          exit 1
+        fi
+        gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes "$TAG"
+        gh release upload "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+    - name: Delete old dev assets
+      if: inputs.upload_dev_tag != '' && inputs.dev_delete_pattern != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.upload_dev_tag }}
+        PATTERN: ${{ inputs.dev_delete_pattern }}
+      run: |
+        set -euo pipefail
+        if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          exit 0
+        fi
+        gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name' | while IFS= read -r name; do
+          case "$name" in
+            $PATTERN)
+              echo "Deleting $TAG/$name"
+              gh release delete-asset "$TAG" "$name" -R "$GITHUB_REPOSITORY" --yes
+              ;;
+          esac
+        done
+    - name: Upload dev package
+      if: inputs.upload_dev_tag != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.upload_dev_tag }}
+        FILES: ${{ inputs.dev_files }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        files=( $FILES )
+        if [ ${#files[@]} -eq 0 ]; then
+          echo "No dev files matched: $FILES" >&2
+          exit 1
+        fi
+        gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes "$TAG"
+        gh release upload "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber

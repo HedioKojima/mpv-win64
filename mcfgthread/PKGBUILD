@@ -147,10 +147,10 @@ build() {
   rm include/zstd*
   rm lib/libzstd*
 
-  #Remove shaderc-dev
-  rm bin/libshaderc_shared.dll
-  rm -rf include/shaderc
-  rm lib/libshaderc*
+  #Trim Python stdlib parts not needed by the build (meson only needs core stdlib)
+  rm -rf lib/python3.*/test lib/python3.*/idlelib lib/python3.*/tkinter \
+         lib/python3.*/turtledemo lib/python3.*/ensurepip
+  rm -f bin/tcl86.dll bin/tk86.dll bin/tclsh* bin/wish* bin/idle* bin/pydoc* bin/python*-config
 }
 
 package() {

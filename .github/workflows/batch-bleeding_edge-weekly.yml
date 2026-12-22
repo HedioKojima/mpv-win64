@@ -5,495 +5,209 @@ on:
   schedule:
   - cron: '1 1 * * 4'
 
+permissions: {}
+
+concurrency:
+  group: batch-bleeding_edge-weekly-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
 
-  ffmpeg-x86-64-v3:
-    needs: [ffnvcodec-x86-64-v3, vulkan-x86-64-v3, lcms2-x86-64-v3]
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/ffnvcodec-dev-13.1.15.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/vulkan-dev-1.4.363.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/lcms2-dev-2.20-1-x86_64.pkg.tar.zst
-        D:\msys64\usr\bin\bash -lc "pacman -U /d/a/mpv-win64/mpv-win64/*.zst --noconfirm"
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/ffmpeg; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p PKGBUILD-git'
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: ffmpeg/*pkg*.xz
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
-    - name: Upload Dev
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: ffmpeg/*.zst
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
-
   ffnvcodec-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/ffnvcodec-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: ffnvcodec*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: ffnvcodec-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: ffnvcodec-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: ffnvcodec-dev/*.zst
+      dev_delete_pattern: ffnvcodec-dev-*.pkg.tar.zst
 
   freetype2-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/freetype2-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: freetype2*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: freetype2-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: freetype2-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: freetype2-dev/*.zst
+      dev_delete_pattern: freetype2-dev-*.pkg.tar.zst
 
   fribidi-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/fribidi-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: fribidi*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: fribidi-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: fribidi-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: fribidi-dev/*.zst
+      dev_delete_pattern: fribidi-dev-*.pkg.tar.zst
 
   harfbuzz-x86-64-v3:
-    needs: [freetype2-x86-64-v3]
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/freetype2-dev-2.15.0-1-x86_64.pkg.tar.zst
-        D:\msys64\usr\bin\bash -lc "pacman -U /d/a/mpv-win64/mpv-win64/*.zst --noconfirm"
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/harfbuzz-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: harfbuzz*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: harfbuzz-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: harfbuzz-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: harfbuzz-dev/*.zst
+      dev_delete_pattern: harfbuzz-dev-*.pkg.tar.zst
 
   lcms2-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/lcms2-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: lcms2*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: lcms2-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: lcms2-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: lcms2-dev/*.zst
+      dev_delete_pattern: lcms2-dev-*.pkg.tar.zst
 
   libass-x86-64-v3:
     needs: [freetype2-x86-64-v3, fribidi-x86-64-v3, harfbuzz-x86-64-v3]
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/freetype2-dev-2.15.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/fribidi-dev-1.0.18-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/harfbuzz-dev-15.1.0-1-x86_64.pkg.tar.zst
-        D:\msys64\usr\bin\bash -lc "pacman -U /d/a/mpv-win64/mpv-win64/*.zst --noconfirm"
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/libass-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: libass*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: libass-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: libass-dev
+      downloads: |
+        dev-x86-64-v3 freetype2-dev-*.pkg.tar.zst
+        dev-x86-64-v3 fribidi-dev-*.pkg.tar.zst
+        dev-x86-64-v3 harfbuzz-dev-*.pkg.tar.zst
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: libass-dev/*.zst
+      dev_delete_pattern: libass-dev-*.pkg.tar.zst
+
+  shaderc-x86-64-v3:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: shaderc-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: shaderc-dev/*.zst
+      dev_delete_pattern: shaderc-dev-*.pkg.tar.zst
+
+  spirv-cross-x86-64-v3:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: spirv-cross-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: spirv-cross-dev/*.zst
+      dev_delete_pattern: spirv-cross-dev-*.pkg.tar.zst
+
+  vulkan-x86-64-v3:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: vulkan-dev
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: vulkan-dev/*.zst
+      dev_delete_pattern: vulkan-dev-*.pkg.tar.zst
 
   luajit-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/luajit; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: bleeding_edge-x86-64-v3
-        assets: luajit*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Delete Dev
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: luajit*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: luajit/*pkg*.xz
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
-    - name: Upload Dev
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: luajit/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: luajit
+      upload_runtime_tag: bleeding_edge-x86-64-v3
+      runtime_files: luajit/*pkg*.xz
+      runtime_delete_pattern: luajit-*.pkg.tar.xz
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: luajit/*.zst
+      dev_delete_pattern: luajit-dev-*.pkg.tar.zst
+
+  ffmpeg-x86-64-v3:
+    needs: [ffnvcodec-x86-64-v3, vulkan-x86-64-v3]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: ffmpeg
+      pkgbuild: PKGBUILD-git
+      downloads: |
+        dev-x86-64-v3 ffnvcodec-dev-*.pkg.tar.zst
+        dev-x86-64-v3 vulkan-dev-*.pkg.tar.zst
+      upload_runtime_tag: bleeding_edge-x86-64-v3
+      runtime_files: ffmpeg/*pkg*.xz
+      runtime_delete_pattern: ffmpeg-git-*.pkg.tar.xz
+      upload_dev_tag: dev-x86-64-v3
+      dev_files: ffmpeg/*.zst
+      dev_delete_pattern: ffmpeg-git-dev-*.pkg.tar.zst
 
   mpv-x86-64-v3:
-    needs: [ffmpeg-x86-64-v3, ffnvcodec-x86-64-v3, freetype2-x86-64-v3, fribidi-x86-64-v3, harfbuzz-x86-64-v3, libass-x86-64-v3, lcms2-x86-64-v3, luajit-x86-64-v3, shaderc-x86-64-v3, spirv-cross-x86-64-v3, vulkan-x86-64-v3]
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        curl -OL https://github.com/${{ github.repository }}/releases/download/bleeding_edge-x86-64-v3/ffmpeg-git-dev-9.1pre-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/luajit-dev-2.1-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/ffnvcodec-dev-13.1.15.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/freetype2-dev-2.15.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/fribidi-dev-1.0.18-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/harfbuzz-dev-15.1.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/libass-dev-0.17.5-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/lcms2-dev-2.20-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/vulkan-dev-1.4.363.0-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/shaderc-dev-2026.4-1-x86_64.pkg.tar.zst
-        curl -OL https://github.com/${{ github.repository }}/releases/download/dev-x86-64-v3/spirv-cross-dev-1.4.363.0-1-x86_64.pkg.tar.zst
-        D:\msys64\usr\bin\bash -lc "pacman -U /d/a/mpv-win64/mpv-win64/*.zst --noconfirm"
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/mpv; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p PKGBUILD-git'
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: mpv/*pkg*.xz
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
+    # libass pulls in freetype2/fribidi/harfbuzz; ffmpeg pulls in ffnvcodec/vulkan.
+    # lcms2 is a direct dependency of mpv, so it is listed explicitly.
+    needs: [ffmpeg-x86-64-v3, libass-x86-64-v3, lcms2-x86-64-v3, luajit-x86-64-v3, shaderc-x86-64-v3, spirv-cross-x86-64-v3]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/_build-pkg.yml
+    with:
+      package_dir: mpv
+      pkgbuild: PKGBUILD-git
+      downloads: |
+        dev-x86-64-v3 ffmpeg-git-dev-*.pkg.tar.zst
+        dev-x86-64-v3 luajit-dev-*.pkg.tar.zst
+        dev-x86-64-v3 ffnvcodec-dev-*.pkg.tar.zst
+        dev-x86-64-v3 freetype2-dev-*.pkg.tar.zst
+        dev-x86-64-v3 fribidi-dev-*.pkg.tar.zst
+        dev-x86-64-v3 harfbuzz-dev-*.pkg.tar.zst
+        dev-x86-64-v3 libass-dev-*.pkg.tar.zst
+        dev-x86-64-v3 lcms2-dev-*.pkg.tar.zst
+        dev-x86-64-v3 vulkan-dev-*.pkg.tar.zst
+        dev-x86-64-v3 shaderc-dev-*.pkg.tar.zst
+        dev-x86-64-v3 spirv-cross-dev-*.pkg.tar.zst
+      upload_runtime_tag: bleeding_edge-x86-64-v3
+      runtime_files: mpv/*pkg*.xz
+      runtime_delete_pattern: mpv-git-*.pkg.tar.xz
 
   package-x86-64-v3:
     needs: [mpv-x86-64-v3]
+    permissions:
+      contents: write
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
-    - name: Package
-      run: |
-        $date = Get-Date -Format "yyyyMMdd"
-        curl -OL https://github.com/${{ github.repository }}/releases/download/bleeding_edge-x86-64-v3/ffmpeg-git-9.1pre-1-x86_64.pkg.tar.xz
-        curl -OL https://github.com/${{ github.repository }}/releases/download/bleeding_edge-x86-64-v3/luajit-2.1-1-x86_64.pkg.tar.xz
-        curl -OL https://github.com/${{ github.repository }}/releases/download/bleeding_edge-x86-64-v3/mpv-git-0.43pre-1-x86_64.pkg.tar.xz
-        curl -OL https://github.com/${{ github.repository }}/releases/download/bleeding_edge-x86-64-v3/mcfgthread-20261109-1-x86_64.pkg.tar.xz
-        C:\msys64\usr\bin\bash -lc "pacman -U /d/a/mpv-win64/mpv-win64/*.xz --noconfirm"
-        md C:\msys64\opt\bin\portable_config
-        del *.xz
-        7z a All-in-One-MPV-git-${date}.7z C:\msys64\opt\bin\*
-        copy All-in-One-MPV-git-${date}.7z All-in-One-MPV-git-latest.7z
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: All*.7z
-        tag: bleeding_edge-x86-64-v3
-        overwrite: true
-        file_glob: true
-
-  shaderc-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
+    - name: Download runtime packages
+      shell: bash
       env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
+        GH_TOKEN: ${{ github.token }}
       run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/shaderc-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: shaderc*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: shaderc-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
-
-  spirv-cross-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
+        set -euo pipefail
+        gh release download bleeding_edge-x86-64-v3 -R "$GITHUB_REPOSITORY" -D . --clobber \
+          --pattern 'ffmpeg-git-*.pkg.tar.xz' \
+          --pattern 'luajit-*.pkg.tar.xz' \
+          --pattern 'mpv-git-*.pkg.tar.xz' \
+          --pattern 'mcfgthread-*.pkg.tar.xz'
+    - name: Assemble portable bundle
+      shell: bash
+      run: |
+        set -euo pipefail
+        date=$(date +%Y%m%d)
+        echo "ARCHIVE_DATE=$date" >> "$GITHUB_ENV"
+        /c/msys64/usr/bin/bash.exe -lc "pacman -U '$PWD'/*.xz --noconfirm"
+        mkdir -p /c/msys64/opt/bin/portable_config
+        rm -f ./*.xz
+        "/c/Program Files/7-Zip/7z.exe" a "All-in-One-MPV-git-${date}.7z" 'C:\msys64\opt\bin\*'
+        cp "All-in-One-MPV-git-${date}.7z" All-in-One-MPV-git-latest.7z
+    - name: Upload and prune releases
+      shell: bash
       env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
+        GH_TOKEN: ${{ github.token }}
       run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/spirv-cross-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: spirv-cross*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: spirv-cross-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
-
-  vulkan-x86-64-v3:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/cache/restore@v5
-      with:
-        path: D:\msys64
-        key: mcf_current
-        restore-keys: mcf_
-    - name: Prepare
-      run: git config --global core.autocrlf false
-    - uses: actions/checkout@v6
-    - name: Build
-      env:
-        C_INCLUDE_PATH: /opt/include
-        CPLUS_INCLUDE_PATH: /opt/include
-        LIBRARY_PATH: /opt/lib
-        MSYSTEM: UCRT64
-      run: |
-        D:\msys64\usr\bin\bash -lc 'cp /d/a/mpv-win64/mpv-win64/x86-64-v3.conf /etc/makepkg.conf; cd /d/a/mpv-win64/mpv-win64/vulkan-dev; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg'
-    - name: Delete
-      uses: mknejp/delete-release-assets@v1
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        tag: dev-x86-64-v3
-        assets: vulkan*
-        fail-if-no-assets: false
-        fail-if-no-release: false
-    - name: Upload
-      uses: svenstaro/upload-release-action@v2
-      with:
-        repo_token: ${{ secrets.GITHUB_TOKEN }}
-        file: vulkan-dev/*.zst
-        tag: dev-x86-64-v3
-        overwrite: true
-        file_glob: true
+        set -euo pipefail
+        gh release view bleeding_edge-x86-64-v3 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create bleeding_edge-x86-64-v3 -R "$GITHUB_REPOSITORY" --title bleeding_edge-x86-64-v3 --notes bleeding_edge-x86-64-v3
+        gh release upload bleeding_edge-x86-64-v3 "All-in-One-MPV-git-${ARCHIVE_DATE}.7z" All-in-One-MPV-git-latest.7z -R "$GITHUB_REPOSITORY" --clobber
+        # Keep the newest 3 dated All-in-One archives plus All-in-One-MPV-git-latest.7z
+        gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/bleeding_edge-x86-64-v3" \
+          --jq '.assets[] | select(.name | test("^All-in-One-MPV-git-[0-9]{8}\\.7z$")) | [.created_at, .name] | @tsv' \
+          | sort -r | tail -n +4 | cut -f2 | while IFS= read -r name; do
+              [ -n "$name" ] || continue
+              echo "Deleting old archive $name"
+              gh release delete-asset bleeding_edge-x86-64-v3 "$name" -R "$GITHUB_REPOSITORY" --yes
+            done

@@ -1,27 +1,31 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
 pkgname=harfbuzz-dev
-pkgver=15.1.0
+pkgver=15.2.0
 pkgrel=1
 pkgdesc='OpenType text shaping engine'
 arch=('x86_64')
 url="https://github.com/harfbuzz/harfbuzz/"
-makedepends=('freetype2-dev')
 license=('GPL')
-source=("git+https://github.com/harfbuzz/harfbuzz")
-md5sums=('SKIP')
+source=()
+md5sums=()
 
 build() {
+  [ -d "$srcdir/harfbuzz" ] || git clone --depth=1 https://github.com/harfbuzz/harfbuzz "$srcdir/harfbuzz"
   cd "$srcdir/harfbuzz"
-  mkdir work
-  meson . work --prefix=/opt --buildtype=release --default-library=static \
-    -Dtests=disabled -Ddocs=disabled -Dbenchmark=disabled
-  cd work
-  ninja
+  meson setup work --prefix=/opt --buildtype=release --default-library=static \
+    -Dtests=disabled -Ddocs=disabled -Dbenchmark=disabled \
+    -Dfreetype=disabled -Draster=disabled -Dvector=disabled -Dgpu=disabled -Dgpu_demo=disabled \
+    -Dsubset=disabled -Dutilities=disabled \
+    -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dchafa=disabled \
+    -Dpng=disabled -Dzlib=disabled -Dicu=disabled -Dgraphite2=disabled -Dintrospection=disabled
+  ninja -C work
 }
 
 package() {
-  cd "$srcdir/harfbuzz/work"
-  DESTDIR=$pkgdir ninja install
-  mv $pkgdir/msys64/* $pkgdir
-  rm -rf $pkgdir/msys64
+  cd "$srcdir/harfbuzz"
+  DESTDIR="$pkgdir" ninja -C work install
+  if [ -d "$pkgdir/msys64" ]; then
+    mv "$pkgdir"/msys64/* "$pkgdir"/
+    rm -rf "$pkgdir/msys64"
+  fi
 }

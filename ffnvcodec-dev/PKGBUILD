@@ -6,15 +6,16 @@ pkgdesc='FFmpeg version of headers required to interface with Nvidias codec APIs
 arch=('x86_64')
 url="http://ffmpeg.org/"
 license=('MIT')
-source=("git+https://github.com/FFmpeg/nv-codec-headers")
-md5sums=('SKIP')
+source=()
+md5sums=()
 
 build() {
+  [ -d "$srcdir/nv-codec-headers" ] || git clone --depth=1 https://github.com/FFmpeg/nv-codec-headers "$srcdir/nv-codec-headers"
   cd "$srcdir/nv-codec-headers"
   make PREFIX=/opt
 }
 
 package() {
   cd "$srcdir/nv-codec-headers"
-  make PREFIX=/opt DESTDIR=$pkgdir install
+  make PREFIX=/opt DESTDIR="$pkgdir" install
 }
