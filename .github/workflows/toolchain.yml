@@ -2,6 +2,11 @@ name: toolchain
 
 on:
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Force rebuilding the toolchain cache under a fresh key
+        type: boolean
+        default: false
   schedule:
   - cron: '25 0 * * 4'
 
@@ -41,7 +46,7 @@ jobs:
       id: cache
       with:
         path: D:\msys64
-        key: ${{ steps.resolve.outputs.cache_key }}
+        key: ${{ steps.resolve.outputs.cache_key }}${{ inputs.rebuild && format('_rebuild_{0}', github.run_id) || '' }}
     - name: Setup Toolchain
       if: steps.cache.outputs.cache-hit != 'true'
       shell: pwsh
