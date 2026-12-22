@@ -100,6 +100,7 @@ jobs:
         }
         xcopy /e /i /q /y D:\ucrt64 D:\msys64\ucrt64
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        New-Item -ItemType Directory -Force D:\msys64\tmp, D:\msys64\var\tmp | Out-Null
         $ws = $env:GITHUB_WORKSPACE
         $root = "/" + $ws.Substring(0, 1).ToLower() + ($ws.Substring(2) -replace '\\', '/')
         $env:PKG_ROOT = $root
