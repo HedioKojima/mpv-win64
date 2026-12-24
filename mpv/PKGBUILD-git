@@ -31,8 +31,8 @@ build() {
   # Keep ytdl_hook from appending .exe on Windows (upstream still does this).
   grep -q 'path \.\. exesuf' player/lua/ytdl_hook.lua || { echo "mpv: ytdl_hook.lua patch target not found" >&2; exit 1; }
   sed -i 's/ \.\. exesuf//g' player/lua/ytdl_hook.lua
-  export CFLAGS="$CFLAGS -flto=auto"
-  export LDFLAGS="$LDFLAGS -flto=auto -static -lstdc++ -lssp"
+  export CFLAGS="$CFLAGS -flto=auto -masm=att"
+  export LDFLAGS="$LDFLAGS -flto=auto -masm=att -static -lstdc++ -lssp"
   meson setup build --buildtype=release -Dprefix=/opt -Ddvdnav=disabled -Dvapoursynth=disabled \
     -Dlibmpv=false -Dpdf-build=disabled -Dmanpage-build=disabled -Dhtml-build=disabled \
     -Dlua=luajit -Dgl=disabled -Dwin32-subsystem=console -Dwin32-threads=enabled
