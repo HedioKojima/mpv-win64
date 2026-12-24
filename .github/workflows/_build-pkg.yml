@@ -7,11 +7,6 @@ on:
         description: PKGBUILD directory
         required: true
         type: string
-      pkgbuild:
-        description: PKGBUILD filename
-        required: false
-        type: string
-        default: PKGBUILD
       downloads:
         description: Multiline list of release assets to install before building, as "<tag> <asset-glob>"
         required: false
@@ -33,12 +28,12 @@ on:
         type: string
         default: ''
       upload_dev_tag:
-        description: Release tag for the -dev package (empty to skip)
+        description: Release tag for build-time packages (empty to skip)
         required: false
         type: string
         default: ''
       dev_files:
-        description: Workspace glob of dev packages to upload
+        description: Workspace glob of build-time packages to upload
         required: false
         type: string
         default: ''
@@ -95,7 +90,6 @@ jobs:
         LIBRARY_PATH: /opt/lib
         MSYSTEM: UCRT64
         PACKAGE_DIR: ${{ inputs.package_dir }}
-        PKGBUILD_FILE: ${{ inputs.pkgbuild }}
         HAS_DEPS: ${{ inputs.downloads != '' }}
       run: |
         set -euo pipefail
@@ -128,7 +122,7 @@ jobs:
         if [ "$HAS_DEPS" = "true" ]; then
           /d/msys64/usr/bin/bash.exe -lc "set -e; pacman -U '$DEPS'/*.zst --noconfirm"
         fi
-        /d/msys64/usr/bin/bash.exe -lc "set -e; mkdir -p /tmp /var/tmp; export USERPROFILE='$WIN_USERPROFILE' HOMEDRIVE='$WIN_HOMEDRIVE' HOMEPATH='$WIN_HOMEPATH'; /ucrt64/bin/python.exe -c 'from pathlib import Path; print(\"Python home:\", Path.home())'; mkdir -p /tmp /var/tmp; cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg -p '$PKGBUILD_FILE'"
+        /d/msys64/usr/bin/bash.exe -lc "set -e; mkdir -p /tmp /var/tmp; export USERPROFILE='$WIN_USERPROFILE' HOMEDRIVE='$WIN_HOMEDRIVE' HOMEPATH='$WIN_HOMEPATH'; /ucrt64/bin/python.exe -c 'from pathlib import Path; print(\"Python home:\", Path.home())'; mkdir -p /tmp /var/tmp; cp '$ROOT/x86-64-v3.conf' /etc/makepkg.conf; cd '$ROOT/$PACKAGE_DIR'; PATH=/usr/bin:/opt/bin:/ucrt64/bin PKG_CONFIG_PATH=/opt/lib/pkgconfig makepkg"
     - name: Delete old runtime assets
       if: inputs.upload_runtime_tag != '' && inputs.runtime_delete_pattern != ''
       shell: bash

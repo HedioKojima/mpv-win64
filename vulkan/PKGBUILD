@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=vulkan-dev
+pkgname=vulkan
 pkgver=1.4.363.0
 pkgrel=1
 pkgdesc='Vulkan Header and Loader'

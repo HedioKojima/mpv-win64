@@ -1,13 +1,12 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=mpv-git
+pkgname=mpv
 pkgver=0.43pre
 pkgrel=1
 pkgdesc='a free, open source, and cross-platform media player'
 arch=('x86_64')
 url='https://mpv.io/'
-makedepends=('ffmpeg-git-dev' 'luajit-dev' 'ffnvcodec-dev' 'freetype2-dev' 'fribidi-dev' 'harfbuzz-dev' 'libass-dev' 'lcms2-dev'
-              'shaderc-dev' 'spirv-cross-dev' 'vulkan-dev')
-conflicts=('mpv')
+makedepends=('ffmpeg' 'luajit' 'ffnvcodec' 'freetype2' 'fribidi' 'harfbuzz' 'libass' 'lcms2'
+              'shaderc' 'spirv-cross' 'vulkan')
 license=('GPL3')
 source=()
 md5sums=()
@@ -18,7 +17,7 @@ build() {
   git clone --depth=1 https://code.videolan.org/videolan/libplacebo
   cd libplacebo
   # OpenGL is disabled below and demos are off: only shader generation (jinja/markupsafe)
-  # and fast_float are needed. Vulkan headers/registry come from vulkan-dev.
+  # and fast_float are needed. Vulkan headers/registry come from the vulkan package.
   git submodule update --init --depth=1 3rdparty/jinja 3rdparty/markupsafe 3rdparty/fast_float
   meson setup work --prefix=/opt --buildtype=release --default-library=static \
     -Ddemos=false -Dopengl=disabled -Dglslang=disabled -Dunwind=disabled -Dxxhash=disabled \

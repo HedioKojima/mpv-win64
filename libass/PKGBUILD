@@ -1,11 +1,11 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=libass-dev
+pkgname=libass
 pkgver=0.17.5
 pkgrel=1
 pkgdesc='A portable library for SSA/ASS subtitles rendering'
 arch=('x86_64')
 url="https://github.com/libass/libass/"
-makedepends=('freetype2-dev' 'fribidi-dev' 'harfbuzz-dev')
+makedepends=('freetype2' 'fribidi' 'harfbuzz')
 license=('BSD')
 source=()
 md5sums=()

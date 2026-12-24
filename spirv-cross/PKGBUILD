@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=spirv-cross-dev
+pkgname=spirv-cross
 pkgver=1.4.363.0
 pkgrel=1
 pkgdesc='A tool and library for parsing and converting SPIR-V to other shader languages'

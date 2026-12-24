@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=(luajit-dev luajit)
+pkgname=luajit
 pkgver=2.1
 pkgrel=1
 pkgdesc='Just-in-time compiler and drop-in replacement for Lua 5.1'
@@ -15,21 +15,15 @@ build() {
   make amalg BUILDMODE=dynamic
 }
 
-package_luajit-dev() {
+package() {
   cd "$srcdir/LuaJIT"
   make DESTDIR="$pkgdir" install
-  mkdir -p "$pkgdir/opt/lib"
+  mkdir -p "$pkgdir/opt/lib" "$pkgdir/opt/bin"
   mv "$pkgdir/usr/local/include" "$pkgdir/opt"
   mv "$pkgdir/usr/local/lib/pkgconfig" "$pkgdir/opt/lib"
   mv src/*.a "$pkgdir/opt/lib"
   rm -rf "$pkgdir/usr"
   sed -i 's/\/usr\/local/\/opt/' "$pkgdir/opt/lib/pkgconfig/luajit.pc"
-}
-
-package_luajit() {
-  export PKGEXT='.pkg.tar.xz'
-  cd "$srcdir/LuaJIT"
-  mkdir -p "$pkgdir/opt/bin"
   mv src/lua*.exe "$pkgdir/opt/bin"
   mv src/lua*.dll "$pkgdir/opt/bin"
 }

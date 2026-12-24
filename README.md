@@ -8,7 +8,7 @@ All libraries except the MSYS2 toolchain are compiled from their upstream git re
 You can also manually install these pacman-based packages if you are using MSYS2  
 All my builds are portable
 
-**Release layout**: `dev-x86-64-v3` holds the `-dev` package set (including `ffmpeg-git-dev` static libraries), while `bleeding_edge-x86-64-v3` holds the runtime packages (`luajit`, `mpv-git`, `mcfgthread`) and the All-in-One archives (the 3 newest dated builds plus `All-in-One-MPV-git-latest.7z`)
+**Release layout**: `dev-x86-64-v3` holds the build-time package set (including `ffmpeg` static libraries), while `bleeding_edge-x86-64-v3` holds the runtime packages (`luajit`, `mpv`, `mcfgthread`) and the All-in-One archives (the 3 newest dated builds plus `All-in-One-MPV-git-latest.7z`)
 
 ## Main project site:
 <https://mpv.io/>

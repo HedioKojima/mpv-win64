@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=harfbuzz-dev
+pkgname=harfbuzz
 pkgver=15.2.0
 pkgrel=1
 pkgdesc='OpenType text shaping engine'

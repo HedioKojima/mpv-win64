@@ -1,13 +1,12 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=ffmpeg-git-dev
+pkgname=ffmpeg
 pkgver=9.1pre
 pkgrel=1
-pkgdesc='FFmpeg dev headers and static libraries'
+pkgdesc='FFmpeg headers and static libraries'
 arch=('x86_64')
 url="http://ffmpeg.org/"
-makedepends=('ffnvcodec-dev' 'vulkan-dev')
+makedepends=('ffnvcodec' 'vulkan')
 license=('GPL')
-conflicts=('ffmpeg-dev')
 source=()
 md5sums=()
 
@@ -18,13 +17,13 @@ build() {
     --prefix=/opt \
     --target-os=mingw32 --arch=x86_64 \
     --disable-debug --disable-doc --disable-programs --disable-avdevice \
-    --disable-nvenc --disable-cuvid --disable-d3d12va --disable-mediafoundation \
+    --disable-nvenc --disable-cuvid --disable-mediafoundation \
     --disable-demuxer=matroska \
     --disable-encoders --enable-encoder=png,mjpeg \
     --disable-decoder=aac_fixed,ac3_fixed,mp1,mp2,mp3,mp3adu,mp3on4 \
     --disable-autodetect --enable-zlib --enable-schannel \
     --enable-ffnvcodec --enable-nvdec --enable-cuda \
-    --enable-vulkan --enable-d3d11va --enable-dxva2 \
+    --enable-vulkan --enable-d3d11va --enable-d3d12va --disable-dxva2 \
     --enable-gpl --enable-version3 --disable-shared --enable-static \
     --disable-stripping \
     --disable-muxers --enable-muxer=spdif \

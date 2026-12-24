@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=freetype2-dev
+pkgname=freetype2
 pkgver=2.15.0
 pkgrel=1
 pkgdesc='Font rasterization library'

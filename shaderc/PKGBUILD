@@ -1,5 +1,5 @@
 # Maintainer: nyfair <nyfair2012@gmail.com>
-pkgname=shaderc-dev
+pkgname=shaderc
 pkgver=2026.4
 pkgrel=1
 pkgdesc='Collection of tools, libraries and tests for shader compilation'

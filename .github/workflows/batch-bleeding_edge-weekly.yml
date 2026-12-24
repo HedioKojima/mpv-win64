@@ -18,50 +18,50 @@ jobs:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: ffnvcodec-dev
+      package_dir: ffnvcodec
       upload_dev_tag: dev-x86-64-v3
-      dev_files: ffnvcodec-dev/*.zst
-      dev_delete_pattern: ffnvcodec-dev-*.pkg.tar.zst
+      dev_files: ffnvcodec/*.zst
+      dev_delete_pattern: ffnvcodec-*.pkg.tar.zst
 
   freetype2-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: freetype2-dev
+      package_dir: freetype2
       upload_dev_tag: dev-x86-64-v3
-      dev_files: freetype2-dev/*.zst
-      dev_delete_pattern: freetype2-dev-*.pkg.tar.zst
+      dev_files: freetype2/*.zst
+      dev_delete_pattern: freetype2-*.pkg.tar.zst
 
   fribidi-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: fribidi-dev
+      package_dir: fribidi
       upload_dev_tag: dev-x86-64-v3
-      dev_files: fribidi-dev/*.zst
-      dev_delete_pattern: fribidi-dev-*.pkg.tar.zst
+      dev_files: fribidi/*.zst
+      dev_delete_pattern: fribidi-*.pkg.tar.zst
 
   harfbuzz-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: harfbuzz-dev
+      package_dir: harfbuzz
       upload_dev_tag: dev-x86-64-v3
-      dev_files: harfbuzz-dev/*.zst
-      dev_delete_pattern: harfbuzz-dev-*.pkg.tar.zst
+      dev_files: harfbuzz/*.zst
+      dev_delete_pattern: harfbuzz-*.pkg.tar.zst
 
   lcms2-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: lcms2-dev
+      package_dir: lcms2
       upload_dev_tag: dev-x86-64-v3
-      dev_files: lcms2-dev/*.zst
-      dev_delete_pattern: lcms2-dev-*.pkg.tar.zst
+      dev_files: lcms2/*.zst
+      dev_delete_pattern: lcms2-*.pkg.tar.zst
 
   libass-x86-64-v3:
     needs: [freetype2-x86-64-v3, fribidi-x86-64-v3, harfbuzz-x86-64-v3]
@@ -69,44 +69,44 @@ jobs:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: libass-dev
+      package_dir: libass
       downloads: |
-        dev-x86-64-v3 freetype2-dev-*.pkg.tar.zst
-        dev-x86-64-v3 fribidi-dev-*.pkg.tar.zst
-        dev-x86-64-v3 harfbuzz-dev-*.pkg.tar.zst
+        dev-x86-64-v3 freetype2-*.pkg.tar.zst
+        dev-x86-64-v3 fribidi-*.pkg.tar.zst
+        dev-x86-64-v3 harfbuzz-*.pkg.tar.zst
       upload_dev_tag: dev-x86-64-v3
-      dev_files: libass-dev/*.zst
-      dev_delete_pattern: libass-dev-*.pkg.tar.zst
+      dev_files: libass/*.zst
+      dev_delete_pattern: libass-*.pkg.tar.zst
 
   shaderc-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: shaderc-dev
+      package_dir: shaderc
       upload_dev_tag: dev-x86-64-v3
-      dev_files: shaderc-dev/*.zst
-      dev_delete_pattern: shaderc-dev-*.pkg.tar.zst
+      dev_files: shaderc/*.zst
+      dev_delete_pattern: shaderc-*.pkg.tar.zst
 
   spirv-cross-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: spirv-cross-dev
+      package_dir: spirv-cross
       upload_dev_tag: dev-x86-64-v3
-      dev_files: spirv-cross-dev/*.zst
-      dev_delete_pattern: spirv-cross-dev-*.pkg.tar.zst
+      dev_files: spirv-cross/*.zst
+      dev_delete_pattern: spirv-cross-*.pkg.tar.zst
 
   vulkan-x86-64-v3:
     permissions:
       contents: write
     uses: ./.github/workflows/_build-pkg.yml
     with:
-      package_dir: vulkan-dev
+      package_dir: vulkan
       upload_dev_tag: dev-x86-64-v3
-      dev_files: vulkan-dev/*.zst
-      dev_delete_pattern: vulkan-dev-*.pkg.tar.zst
+      dev_files: vulkan/*.zst
+      dev_delete_pattern: vulkan-*.pkg.tar.zst
 
   luajit-x86-64-v3:
     permissions:
@@ -115,11 +115,11 @@ jobs:
     with:
       package_dir: luajit
       upload_runtime_tag: bleeding_edge-x86-64-v3
-      runtime_files: luajit/*pkg*.xz
-      runtime_delete_pattern: luajit-*.pkg.tar.xz
+      runtime_files: luajit/*.zst
+      runtime_delete_pattern: luajit-*.pkg.tar.*
       upload_dev_tag: dev-x86-64-v3
       dev_files: luajit/*.zst
-      dev_delete_pattern: luajit-dev-*.pkg.tar.zst
+      dev_delete_pattern: luajit-*.pkg.tar.*
 
   ffmpeg-x86-64-v3:
     needs: [ffnvcodec-x86-64-v3, vulkan-x86-64-v3]
@@ -128,13 +128,12 @@ jobs:
     uses: ./.github/workflows/_build-pkg.yml
     with:
       package_dir: ffmpeg
-      pkgbuild: PKGBUILD-git
       downloads: |
-        dev-x86-64-v3 ffnvcodec-dev-*.pkg.tar.zst
-        dev-x86-64-v3 vulkan-dev-*.pkg.tar.zst
+        dev-x86-64-v3 ffnvcodec-*.pkg.tar.zst
+        dev-x86-64-v3 vulkan-*.pkg.tar.zst
       upload_dev_tag: dev-x86-64-v3
       dev_files: ffmpeg/*.zst
-      dev_delete_pattern: ffmpeg-git-dev-*.pkg.tar.zst
+      dev_delete_pattern: ffmpeg-*.pkg.tar.zst
 
   mpv-x86-64-v3:
     # libass pulls in freetype2/fribidi/harfbuzz; ffmpeg pulls in ffnvcodec/vulkan.
@@ -145,22 +144,21 @@ jobs:
     uses: ./.github/workflows/_build-pkg.yml
     with:
       package_dir: mpv
-      pkgbuild: PKGBUILD-git
       downloads: |
-        dev-x86-64-v3 ffmpeg-git-dev-*.pkg.tar.zst
-        dev-x86-64-v3 luajit-dev-*.pkg.tar.zst
-        dev-x86-64-v3 ffnvcodec-dev-*.pkg.tar.zst
-        dev-x86-64-v3 freetype2-dev-*.pkg.tar.zst
-        dev-x86-64-v3 fribidi-dev-*.pkg.tar.zst
-        dev-x86-64-v3 harfbuzz-dev-*.pkg.tar.zst
-        dev-x86-64-v3 libass-dev-*.pkg.tar.zst
-        dev-x86-64-v3 lcms2-dev-*.pkg.tar.zst
-        dev-x86-64-v3 vulkan-dev-*.pkg.tar.zst
-        dev-x86-64-v3 shaderc-dev-*.pkg.tar.zst
-        dev-x86-64-v3 spirv-cross-dev-*.pkg.tar.zst
+        dev-x86-64-v3 ffmpeg-*.pkg.tar.zst
+        dev-x86-64-v3 luajit-*.pkg.tar.zst
+        dev-x86-64-v3 ffnvcodec-*.pkg.tar.zst
+        dev-x86-64-v3 freetype2-*.pkg.tar.zst
+        dev-x86-64-v3 fribidi-*.pkg.tar.zst
+        dev-x86-64-v3 harfbuzz-*.pkg.tar.zst
+        dev-x86-64-v3 libass-*.pkg.tar.zst
+        dev-x86-64-v3 lcms2-*.pkg.tar.zst
+        dev-x86-64-v3 vulkan-*.pkg.tar.zst
+        dev-x86-64-v3 shaderc-*.pkg.tar.zst
+        dev-x86-64-v3 spirv-cross-*.pkg.tar.zst
       upload_runtime_tag: bleeding_edge-x86-64-v3
       runtime_files: mpv/*pkg*.xz
-      runtime_delete_pattern: mpv-git-*.pkg.tar.xz
+      runtime_delete_pattern: mpv-*.pkg.tar.xz
 
   package-x86-64-v3:
     needs: [mpv-x86-64-v3]
@@ -176,8 +174,8 @@ jobs:
       run: |
         set -euo pipefail
         gh release download bleeding_edge-x86-64-v3 -R "$GITHUB_REPOSITORY" -D . --clobber \
-          --pattern 'luajit-*.pkg.tar.xz' \
-          --pattern 'mpv-git-*.pkg.tar.xz' \
+          --pattern 'luajit-*.pkg.tar.zst' \
+          --pattern 'mpv-*.pkg.tar.xz' \
           --pattern 'mcfgthread-*.pkg.tar.xz'
     - name: Assemble portable bundle
       shell: bash
@@ -185,10 +183,10 @@ jobs:
         set -euo pipefail
         date=$(date +%Y%m%d)
         echo "ARCHIVE_DATE=$date" >> "$GITHUB_ENV"
-        /c/msys64/usr/bin/bash.exe -lc "pacman -U '$PWD'/*.xz --noconfirm"
+        /c/msys64/usr/bin/bash.exe -lc "pacman -U '$PWD'/*.pkg.tar.* --noconfirm"
         rm -f /c/msys64/opt/bin/luajit.exe
         mkdir -p /c/msys64/opt/bin/portable_config
-        rm -f ./*.xz
+        rm -f ./*.pkg.tar.*
         "/c/Program Files/7-Zip/7z.exe" a "All-in-One-MPV-git-${date}.7z" 'C:\msys64\opt\bin\*'
         cp "All-in-One-MPV-git-${date}.7z" All-in-One-MPV-git-latest.7z
     - name: Upload and prune releases
