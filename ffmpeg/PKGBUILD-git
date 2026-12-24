@@ -26,7 +26,6 @@ build() {
     --enable-ffnvcodec --enable-nvdec --enable-cuda \
     --enable-vulkan --enable-d3d11va --enable-dxva2 \
     --enable-gpl --enable-version3 --disable-shared --enable-static \
-    --enable-lto=auto \
     --disable-muxers --enable-muxer=spdif \
     --disable-protocols \
     --enable-protocol=file,pipe,data,crypto,http,https,tcp,tls,udp,rtp,cache,httpproxy \
