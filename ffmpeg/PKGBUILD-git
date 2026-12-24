@@ -10,6 +10,7 @@ license=('GPL')
 conflicts=('ffmpeg-dev')
 source=()
 md5sums=()
+options=('!strip')
 
 build() {
   [ -d "$srcdir/FFmpeg" ] || git clone --depth=1 https://github.com/FFmpeg/FFmpeg "$srcdir/FFmpeg"
@@ -26,7 +27,7 @@ build() {
     --enable-ffnvcodec --enable-nvdec --enable-cuda \
     --enable-vulkan --enable-d3d11va --enable-dxva2 \
     --enable-gpl --enable-version3 --disable-shared --enable-static \
-    --enable-lto=auto \
+    --enable-lto=auto --ar=gcc-ar --disable-stripping \
     --disable-muxers --enable-muxer=spdif \
     --disable-protocols \
     --enable-protocol=file,pipe,data,crypto,http,https,tcp,tls,udp,rtp,cache,httpproxy \
